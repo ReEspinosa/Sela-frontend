@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { ChatbotProvider } from './context/ChatbotContext';
 import { Navigation } from './components/Navigation';
 import { Footer } from './components/Footer';
@@ -34,6 +35,7 @@ export default function App() {
           </main>
           <Footer />
           <ChatbotWidget />
+          <Analytics />
         </div>
       </ChatbotProvider>
     </Router>

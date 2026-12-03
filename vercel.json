@@ -1,5 +1,5 @@
 {
   "redirects": [
-    { "source": "/nfc", "destination": "/?ref=nfc&chat=1", "permanent": false }
+    { "source": "/nfc", "destination": "/?utm_source=nfc&chat=1", "permanent": false }
   ]
 }
