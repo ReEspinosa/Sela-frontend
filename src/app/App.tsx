@@ -23,6 +23,7 @@ export default function App() {
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
+              <Route path="/nfc" element={<HomePage />} />
               <Route path="/work" element={<WorkPage />} />
               <Route path="/work/:id" element={<ProjectDetailPage />} />
               <Route path="/about" element={<AboutPage />} />

@@ -42,9 +42,9 @@ export function ChatbotWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, isSending, isOpen]);
 
-  // Abre el chat al cargar si la URL trae ?chat=1 (lo usan las tarjetas NFC vía sela.mx/nfc)
+  // Abre el chat al cargar si se entra por sela.mx/nfc (tarjetas NFC) o con ?chat=1
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('chat') === '1') {
+    if (window.location.pathname === '/nfc' || new URLSearchParams(window.location.search).get('chat') === '1') {
       openChatbot();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
