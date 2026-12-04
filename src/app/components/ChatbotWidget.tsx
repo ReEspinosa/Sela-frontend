@@ -9,6 +9,21 @@ import { useChatbot } from '../context/ChatbotContext';
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
 
+// Identificador anónimo de este dispositivo, para que el backend aplique el límite
+// de preguntas por persona y no por red (en un evento todos comparten el WiFi).
+function idCliente(): string {
+  try {
+    let id = localStorage.getItem('sela-cliente');
+    if (!id) {
+      id = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      localStorage.setItem('sela-cliente', id);
+    }
+    return id;
+  } catch {
+    return '';
+  }
+}
+
 interface Message {
   role: 'user' | 'assistant';
   content: string;
@@ -42,6 +57,12 @@ export function ChatbotWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, isSending, isOpen]);
 
+  // "Despierta" el backend apenas carga la página, para que cuando la persona
+  // escriba su primera pregunta el servidor ya esté listo.
+  useEffect(() => {
+    fetch(`${BACKEND_URL}/`).catch(() => {});
+  }, []);
+
   // Abre el chat al cargar si se entra por sela.mx/nfc (tarjetas NFC) o con ?chat=1
   useEffect(() => {
     if (window.location.pathname === '/nfc' || new URLSearchParams(window.location.search).get('chat') === '1') {
@@ -71,9 +92,19 @@ export function ChatbotWidget() {
     try {
       const res = await fetch(`${BACKEND_URL}/api/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Sela-Cliente': idCliente() },
         body: JSON.stringify({ messages: nuevoHistorial }),
       });
+
+      // Límite de preguntas o pregunta demasiado larga: el backend manda un mensaje claro.
+      if (res.status === 429 || res.status === 400 || res.status === 413) {
+        const data = await res.json().catch(() => null);
+        setError(data?.error || 'No pudimos enviar tu pregunta. Intenta de nuevo en unos minutos.');
+        setMessages(messages);
+        setInput(pregunta);
+        setIsSending(false);
+        return;
+      }
 
       if (!res.ok || !res.body) throw new Error('Respuesta no válida del servidor');
 
@@ -233,6 +264,7 @@ export function ChatbotWidget() {
 
             <form onSubmit={handleSubmit} className="flex gap-2 px-5 py-4 border-t border-gray-100">
               <input
+                maxLength={1500}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
