@@ -1,5 +1,5 @@
 import { Hero } from '../components/Hero';
-import { VerseOfDay } from '../components/VerseOfDay';
+import { LessonsQuickAccess } from '../components/LessonsQuickAccess';
 import { FeaturedProjects } from '../components/FeaturedProjects';
 import { CallToAction } from '../components/CallToAction';
 
@@ -7,7 +7,7 @@ export function HomePage() {
   return (
     <>
       <Hero />
-      <VerseOfDay />
+      <LessonsQuickAccess />
       <FeaturedProjects />
       <CallToAction />
     </>
