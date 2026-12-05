@@ -57,6 +57,19 @@ export function ChatbotWidget() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, isSending, isOpen]);
 
+  // Con el chat abierto: Esc lo cierra y la página de atrás no se desplaza.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeChatbot();
+    const overflowAnterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = overflowAnterior;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, closeChatbot]);
+
   // "Despierta" el backend apenas carga la página, para que cuando la persona
   // escriba su primera pregunta el servidor ya esté listo.
   useEffect(() => {
@@ -193,7 +206,7 @@ export function ChatbotWidget() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={closeChatbot}
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm sm:hidden"
+            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
             aria-hidden="true"
           />
         )}
@@ -209,24 +222,25 @@ export function ChatbotWidget() {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             role="dialog"
             aria-label="Asistente Bíblico"
-            className="fixed z-50 inset-3 sm:inset-auto sm:bottom-6 sm:right-6 sm:w-[clamp(380px,32vw,520px)] sm:h-[clamp(520px,75vh,780px)] sm:max-w-[calc(100vw-48px)] sm:max-h-[calc(100vh-48px)] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
+            className="fixed z-[70] inset-3 sm:inset-0 sm:m-auto sm:w-[min(960px,calc(100vw-64px))] sm:h-[min(88vh,920px)] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden"
           >
-            <header className="flex items-center justify-between px-5 py-4 bg-black text-white">
-              <span className="tracking-tight">Asistente Bíblico</span>
+            <header className="flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5 bg-black text-white">
+              <span className="tracking-tight sm:text-xl">Asistente Bíblico</span>
               <button
                 onClick={closeChatbot}
                 aria-label="Cerrar Asistente Bíblico"
                 className="p-1 rounded-full hover:bg-white/10 transition-colors"
               >
-                <X size={18} />
+                <X className="w-[18px] h-[18px] sm:w-6 sm:h-6" />
               </button>
             </header>
 
-            <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+            <div ref={scrollRef} className="flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-6">
+              <div className="space-y-3 sm:space-y-4 sm:max-w-3xl sm:mx-auto">
               {messages.map((m, i) => (
                 <div
                   key={i}
-                  className={`max-w-[85%] px-4 py-3 rounded-xl text-sm leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[85%] sm:max-w-[80%] px-4 py-3 sm:px-5 sm:py-4 rounded-xl text-sm sm:text-base leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
                       ? 'ml-auto bg-black text-white rounded-br-sm'
                       : 'mr-auto bg-gray-100 text-black rounded-bl-sm'
@@ -246,15 +260,16 @@ export function ChatbotWidget() {
               )}
 
               {error && <p className="text-center text-sm text-red-600">{error}</p>}
+              </div>
             </div>
 
             {messages.length === 1 && (
-              <div className="flex flex-wrap gap-2 px-5 pb-3">
+              <div className="flex flex-wrap gap-2 px-5 pb-3 sm:px-8 sm:pb-4 sm:max-w-3xl sm:mx-auto sm:w-full sm:box-content">
                 {PREGUNTAS_SUGERIDAS.map((pregunta) => (
                   <button
                     key={pregunta}
                     onClick={() => enviarPregunta(pregunta)}
-                    className="text-left text-xs tracking-wide px-3 py-2 rounded-full border border-gray-200 hover:border-black transition-colors"
+                    className="text-left text-xs sm:text-sm tracking-wide px-3 py-2 sm:px-4 rounded-full border border-gray-200 hover:border-black transition-colors"
                   >
                     {pregunta}
                   </button>
@@ -262,7 +277,8 @@ export function ChatbotWidget() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="flex gap-2 px-5 py-4 border-t border-gray-100">
+            <form onSubmit={handleSubmit} className="border-t border-gray-100 px-5 py-4 sm:px-8 sm:py-5">
+              <div className="flex gap-2 sm:gap-3 sm:max-w-3xl sm:mx-auto">
               <input
                 maxLength={1500}
                 type="text"
@@ -271,7 +287,7 @@ export function ChatbotWidget() {
                 placeholder="Escribe tu pregunta sobre la Biblia o la fe adventista..."
                 disabled={cargando}
                 aria-label="Escribe tu pregunta"
-                className="flex-1 px-4 py-2 bg-gray-50 border border-gray-200 rounded-full text-sm focus:outline-none focus:border-black transition-colors"
+                className="flex-1 px-4 py-2 sm:px-5 sm:py-3 bg-gray-50 border border-gray-200 rounded-full text-sm sm:text-base focus:outline-none focus:border-black transition-colors"
               />
               <button
                 type="submit"
@@ -281,6 +297,7 @@ export function ChatbotWidget() {
               >
                 <Send size={16} />
               </button>
+              </div>
             </form>
           </motion.div>
         )}
